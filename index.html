@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اسکای‌روم نهم ۵</title>
+  <title>اسکای‌روم هوشمند نهم ۵</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121a30;
-      --panel-2: #18223d;
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #1f2937;
       --border: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #2563eb;
-      --danger: #dc2626;
       --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -38,13 +39,14 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
     .field { margin-bottom: 12px; }
-    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #cbd5e1; }
-    input {
+    label { display: block; margin-bottom: 6px; font-size: 0.84rem; color: #cbd5e1; }
+    input, textarea, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #090e1c;
       color: var(--text);
@@ -53,22 +55,25 @@
     button {
       border: 0;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 7px 10px;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: #fff;
       background: var(--primary);
       cursor: pointer;
     }
     button.off { background: #334155; }
+    button.ok { background: var(--ok); }
+    button.warn { background: var(--warn); }
     button.danger { background: var(--danger); }
-    button.full { width: 100%; padding: 12px; }
+    button.full { width: 100%; padding: 12px; font-size: 0.92rem; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .room {
       display: none;
       min-height: 100vh;
-      grid-template-rows: 54px 1fr 68px;
+      grid-template-rows: 54px 1fr 70px;
     }
     .topbar {
       display: flex;
@@ -77,16 +82,30 @@
       padding: 0 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #93c5fd;
+    }
+    .badge.admin {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #86efac;
+    }
+
     .workspace {
       display: grid;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: 1fr 320px;
       gap: 12px;
       padding: 12px;
       min-height: 0;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       .workspace { grid-template-columns: 1fr; }
     }
 
@@ -97,6 +116,7 @@
       min-width: 0;
     }
 
+    /* تخته هوشمند */
     .board-box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -109,17 +129,17 @@
     .board-tools {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
-    .board-tools input[type="color"] { width: 34px; height: 32px; padding: 2px; border-radius: 8px; }
-    .board-tools input[type="range"] { width: 78px; }
+    .board-tools input[type="color"] { width: 32px; height: 30px; padding: 1px; border-radius: 8px; }
+    .board-tools input[type="range"] { width: 70px; }
     .file-btn {
       background: #334155;
       color: #fff;
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-block;
@@ -131,7 +151,17 @@
       background: #ffffff;
       border-radius: 12px;
       overflow: hidden;
-      height: 360px;
+      height: 350px;
+    }
+    .canvas-wrap.grid {
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .canvas-wrap.lined {
+      background-image: linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+      background-size: 100% 30px;
     }
     #boardCanvas {
       width: 100%;
@@ -139,16 +169,30 @@
       display: block;
       touch-action: none;
     }
-
-    /* بخش نمایش فایل / PDF / عکس پایین تخته */
-    .viewer-box {
+    .lock-banner {
       display: none;
-      background: var(--panel);
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 8px;
+      font-size: 0.78rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* جای خالی سیاه زیر تخته برای PDF و عکس */
+    .viewer-box {
+      background: #050811;
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 10px;
+      display: flex;
       flex-direction: column;
       gap: 8px;
+      min-height: 220px;
     }
     .viewer-head {
       display: flex;
@@ -156,36 +200,40 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      color: #cbd5e1;
     }
     .pdf-nav {
       display: none;
       align-items: center;
       gap: 6px;
     }
-    .pdf-nav button {
-      padding: 4px 10px;
-      font-size: 0.9rem;
-      background: #334155;
-    }
+    .pdf-nav button { padding: 4px 10px; background: #334155; }
     .viewer-body {
-      background: #0f172a;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      background: #020617;
+      border: 1px dashed rgba(148, 163, 184, 0.25);
       border-radius: 12px;
-      padding: 8px;
-      text-align: center;
+      padding: 10px;
       max-height: 520px;
       overflow: auto;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.85rem;
     }
     #pdfCanvas, #imgPreview {
       max-width: 100%;
       height: auto;
       border-radius: 8px;
       background: #fff;
+      display: none;
     }
 
     .videos {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 8px;
     }
     .tile {
@@ -201,12 +249,13 @@
       position: absolute;
       right: 8px;
       bottom: 8px;
-      background: rgba(0,0,0,0.72);
+      background: rgba(0,0,0,0.75);
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
     }
 
+    /* ستون کناری */
     .side {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -214,19 +263,64 @@
       display: grid;
       grid-template-rows: auto 1fr auto;
       overflow: hidden;
-      min-height: 320px;
+      min-height: 360px;
     }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
-    .tabs button { border-radius: 0; background: transparent; color: var(--muted); }
-    .tabs button.active { background: var(--panel-2); color: #fff; border-bottom: 2px solid var(--primary); }
-    .panel { padding: 10px; overflow-y: auto; display: none; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs button {
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 4px;
+    }
+    .tabs button.active {
+      background: var(--panel-2);
+      color: #fff;
+      border-bottom: 2px solid var(--primary);
+    }
+    .panel {
+      padding: 10px;
+      overflow-y: auto;
+      display: none;
+    }
     .panel.active { display: block; }
-    .msg, .user { background: var(--panel-2); padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 0.84rem; }
-    .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+    .item {
+      background: var(--panel-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .perm-btns {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .perm-btns button {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+    }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 1px solid var(--border);
+    }
 
     .dock {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
@@ -246,8 +340,8 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
-      z-index: 50;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      z-index: 60;
     }
     .calc-head {
       display: flex;
@@ -273,11 +367,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
     }
-    .calc-grid button {
-      padding: 9px 0;
-      background: #334155;
-      font-size: 0.9rem;
-    }
+    .calc-grid button { padding: 8px 0; background: #334155; font-size: 0.9rem; }
     .calc-grid button.op { background: var(--primary); }
     .calc-grid button.eq { background: var(--ok); grid-column: span 2; }
   </style>
@@ -285,71 +375,97 @@
 <body>
   <section id="loginScreen" class="login-screen">
     <div class="login-card">
-      <h2 style="margin:0 0 6px;">اسکای‌روم نهم ۵</h2>
-      <p style="margin:0 0 16px;color:var(--muted);font-size:0.88rem;">ورود با حساب کلاس</p>
+      <h2 style="margin:0 0 6px;">اسکای‌روم هوشمند نهم ۵</h2>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:0.86rem;">ورود با نام کاربری و رمز ۵ رقمی</p>
       <div class="field"><label>نام کاربری</label><input id="username" /></div>
       <div class="field"><label>رمز ۵ رقمی</label><input id="password" type="password" maxlength="5" inputmode="numeric" /></div>
       <button id="loginBtn" class="full">ورود به کلاس</button>
-      <div id="loginStatus" style="margin-top:10px;font-size:0.83rem;color:#7dd3fc;">آماده ورود</div>
+      <div id="loginStatus" style="margin-top:10px;font-size:0.82rem;color:#7dd3fc;">آماده ورود</div>
     </div>
   </section>
 
   <section id="roomView" class="room">
     <header class="topbar">
-      <strong>کلاس آنلاین نهم ۵</strong>
-      <span id="meInfo" style="font-size:0.85rem;color:#cbd5e1;"></span>
+      <strong>کلاس آنلاین هوشمند نهم ۵</strong>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="roleBadge" class="badge">عضو</span>
+        <span id="meInfo" style="font-size:0.83rem;color:#cbd5e1;"></span>
+      </div>
     </header>
 
     <main class="workspace">
       <div class="main-col">
+        <!-- تخته هوشمند -->
         <div class="board-box">
           <div class="board-tools">
             <button id="toolPen" type="button">قلم</button>
+            <button id="toolHi" class="off" type="button">هایلایتر</button>
             <button id="toolEraser" class="off" type="button">پاک‌کن</button>
+            <button id="toolLine" class="off" type="button">خط</button>
+            <button id="toolArrow" class="off" type="button">فلش</button>
             <button id="toolCircle" class="off" type="button">دایره</button>
             <button id="toolRect" class="off" type="button">مستطیل</button>
-            <button id="toolArrow" class="off" type="button">فلش</button>
+            <button id="toolTri" class="off" type="button">مثلث</button>
             <input id="colorPicker" type="color" value="#0f172a" title="رنگ" />
-            <input id="sizePicker" type="range" min="1" max="14" value="3" title="ضخامت" />
+            <input id="sizePicker" type="range" min="1" max="16" value="3" title="ضخامت" />
+            <select id="bgMode" style="width:auto;padding:5px 8px;font-size:0.78rem;">
+              <option value="plain">ساده</option>
+              <option value="grid">شطرنجی</option>
+              <option value="lined">خط‌دار</option>
+            </select>
             <button id="calcToggle" class="off" type="button">ماشین حساب</button>
+            <button id="saveBoard" class="ok" type="button">ذخیره تخته</button>
             <label class="file-btn">
-              بارگذاری فایل / عکس
+              PDF / عکس
               <input id="fileInput" type="file" accept="application/pdf,image/*" hidden />
             </label>
-            <button id="clearBoard" class="danger" type="button">پاک کردن تخته</button>
+            <button id="clearBoard" class="danger" type="button">پاک کردن</button>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="boardCanvas" width="1200" height="650"></canvas>
+          <div id="canvasWrap" class="canvas-wrap">
+            <div id="lockBanner" class="lock-banner">برای نوشتن روی تخته اجازه مدیر لازم است</div>
+            <canvas id="boardCanvas" width="1200" height="620"></canvas>
           </div>
         </div>
 
-        <!-- نمایش نمونه سوال PDF یا عکس پایین تخته -->
-        <div id="viewerBox" class="viewer-box">
+        <!-- جای خالی سیاه زیر تخته برای نمایش PDF یا عکس -->
+        <div class="viewer-box">
           <div class="viewer-head">
-            <span id="viewerTitle">فایل بارگذاری‌شده</span>
+            <span id="viewerTitle">محل نمایش نمونه سوال (PDF) یا تصویر</span>
             <div id="pdfNav" class="pdf-nav">
               <button id="prevPage" type="button">◀</button>
               <span id="pageInfo">۱ / ۱</span>
               <button id="nextPage" type="button">▶</button>
             </div>
-            <button id="closeViewer" class="danger" type="button" style="padding:4px 9px;font-size:0.78rem;">بستن</button>
+            <button id="closeViewer" class="danger" type="button" style="display:none;padding:4px 8px;font-size:0.75rem;">بستن</button>
           </div>
           <div class="viewer-body">
-            <canvas id="pdfCanvas" style="display:none;"></canvas>
-            <img id="imgPreview" style="display:none;" alt="پیش‌نمایش" />
+            <div id="viewerPlaceholder">هنوز فایل PDF یا تصویری بارگذاری نشده است. از دکمه «PDF / عکس» بالای تخته فایل انتخاب کن تا اینجا نمایش داده شود.</div>
+            <canvas id="pdfCanvas"></canvas>
+            <img id="imgPreview" alt="پیش‌نمایش" />
           </div>
         </div>
 
         <div id="videos" class="videos"></div>
       </div>
 
+      <!-- ستون کناری: چت، حاضرین/مدیریت اجازه، تکالیف -->
       <aside class="side">
         <div class="tabs">
           <button id="tabChat" class="active" type="button">چت</button>
           <button id="tabUsers" type="button">حاضرین</button>
+          <button id="tabHw" type="button">تکالیف</button>
         </div>
+
         <div id="panelChat" class="panel active"></div>
         <div id="panelUsers" class="panel"></div>
+        <div id="panelHw" class="panel">
+          <div id="hwAdminBox" style="display:none;margin-bottom:10px;">
+            <textarea id="hwInput" rows="2" placeholder="تکلیف جدید را بنویس..."></textarea>
+            <button id="hwAddBtn" class="ok full" style="margin-top:6px;" type="button">ثبت تکلیف برای کلاس</button>
+          </div>
+          <div id="hwList"></div>
+        </div>
+
         <form id="chatForm" class="chat-form">
           <input id="chatInput" placeholder="پیام..." />
           <button type="submit">ارسال</button>
@@ -358,6 +474,7 @@
     </main>
 
     <footer class="dock">
+      <button id="reqPermBtn" class="warn" type="button" style="display:none;">درخواست اجازه (دست بالا)</button>
       <button id="micBtn" class="off" type="button">میکروفون</button>
       <button id="camBtn" class="off" type="button">وب‌کم</button>
       <button id="speakerBtn" type="button">بلندگو: روشن</button>
@@ -378,21 +495,10 @@
       <button data-k="(" class="op">(</button>
       <button data-k=")" class="op">)</button>
       <button data-k="/" class="op">÷</button>
-      <button data-k="7">7</button>
-      <button data-k="8">8</button>
-      <button data-k="9">9</button>
-      <button data-k="*" class="op">×</button>
-      <button data-k="4">4</button>
-      <button data-k="5">5</button>
-      <button data-k="6">6</button>
-      <button data-k="-" class="op">−</button>
-      <button data-k="1">1</button>
-      <button data-k="2">2</button>
-      <button data-k="3">3</button>
-      <button data-k="+" class="op">+</button>
-      <button data-k="0">0</button>
-      <button data-k=".">.</button>
-      <button data-k="=" class="eq">=</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="*" class="op">×</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-" class="op">−</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="+" class="op">+</button>
+      <button data-k="0">0</button><button data-k=".">.</button><button data-k="=" class="eq">=</button>
     </div>
   </div>
 
@@ -404,13 +510,45 @@
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
     const cfg = window.NOHOM5_CONFIG;
-    let room = null, currentUser = null;
-    let micOn = false, camOn = false, shareOn = false, speakerOn = true;
 
-    /* ابزارهای تخته */
-    const canvas = document.getElementById("boardCanvas");
-    const ctx = canvas.getContext("2d");
-    let tool = "pen", drawing = false, startPt = null, lastPt = null, snapshot = null;
+    /* فقط این ۳ نفر مدیر هستند */
+    const ADMIN_NAMES = ["امیرحسین شادمهر", "امیرمهدی خدادادی", "محمد جلیلی فر", "محمد جلیلی‌فر"];
+    function isAdminUser(acc) {
+      if (!acc) return false;
+      if (acc.role === "admin") return true;
+      return ADMIN_NAMES.includes((acc.name || "").trim());
+    }
+
+    let room = null, currentUser = null, amAdmin = false;
+    let micOn = false, camOn = false, shareOn = false, speakerOn = true;
+    /* مجوزهای فرد غیرمدیر */
+    const myPerms = { draw: false, mic: false, cam: false, speaker: false };
+    /* درخواست‌های اجازه (برای نمایش به مدیر) */
+    const pendingRequests = {};
+    const grantedMap = {}; // identity -> {draw, mic, cam, speaker}
+    const homeworks = [];
+
+    function canDraw() { return amAdmin || myPerms.draw; }
+    function canMic() { return amAdmin || myPerms.mic; }
+    function canCam() { return amAdmin || myPerms.cam; }
+    function canSpeaker() { return amAdmin || myPerms.speaker; }
+
+    function syncControlLocks() {
+      micBtn.disabled = !canMic();
+      camBtn.disabled = !canCam();
+      speakerBtn.disabled = !canSpeaker();
+      shareBtn.disabled = !amAdmin;
+      clearBoard.disabled = !amAdmin;
+      lockBanner.style.display = canDraw() ? "none" : "flex";
+      reqPermBtn.style.display = amAdmin ? "none" : "inline-block";
+      hwAdminBox.style.display = amAdmin ? "block" : "none";
+      if (!canSpeaker()) {
+        speakerOn = false;
+        speakerBtn.classList.add("off");
+        speakerBtn.textContent = "بلندگو: نیاز به اجازه";
+        document.querySelectorAll("audio").forEach((a) => { a.muted = true; });
+      }
+    }
 
     /* صدای دائمی قلم (بدون دکمه قطع و وصل) */
     let audioCtx = null, lastSoundTime = 0;
@@ -419,56 +557,57 @@
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const now = audioCtx.currentTime;
-        if (now - lastSoundTime < 0.045) return;
+        if (now - lastSoundTime < 0.04) return;
         lastSoundTime = now;
-
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.035);
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
-
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1750;
-        filter.Q.value = 1.4;
-
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        noise.start(now);
-        noise.stop(now + 0.035);
+        const size = Math.floor(audioCtx.sampleRate * 0.032);
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) ch[i] = (Math.random() * 2 - 1) * 0.25;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.frequency.value = 1850;
+        flt.Q.value = 1.5;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+        src.start(now); src.stop(now + 0.032);
       } catch {}
     }
 
+    const canvas = document.getElementById("boardCanvas");
+    const ctx = canvas.getContext("2d");
+    let tool = "pen", drawing = false, startPt = null, lastPt = null, snapshot = null;
+
     function sendPacket(obj) {
       if (!room) return;
-      room.localParticipant.publishData(
-        new TextEncoder().encode(JSON.stringify(obj)),
-        { reliable: true }
-      );
+      room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true });
     }
 
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
-      return {
-        x: ((e.clientX - r.left) / r.width) * canvas.width,
-        y: ((e.clientY - r.top) / r.height) * canvas.height
-      };
+      return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height };
     }
 
-    function drawLine(a, b, color, size, eraser) {
+    function drawLine(a, b, color, size, mode) {
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = eraser ? size * 4 : size;
-      ctx.strokeStyle = eraser ? "#ffffff" : color;
+      if (mode === "eraser") {
+        ctx.lineWidth = size * 4;
+        ctx.strokeStyle = "#ffffff";
+        ctx.globalAlpha = 1;
+      } else if (mode === "hi") {
+        ctx.lineWidth = size * 5;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.28;
+      } else {
+        ctx.lineWidth = size;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 1;
+      }
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -483,193 +622,214 @@
       ctx.lineWidth = size;
       ctx.lineCap = "round";
       ctx.beginPath();
-      if (type === "circle") {
-        const r = Math.hypot(b.x - a.x, b.y - a.y);
-        ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
-        ctx.stroke();
+      if (type === "line") {
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      } else if (type === "circle") {
+        ctx.arc(a.x, a.y, Math.hypot(b.x - a.x, b.y - a.y), 0, Math.PI * 2); ctx.stroke();
       } else if (type === "rect") {
         ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      } else if (type === "tri") {
+        const midX = (a.x + b.x) / 2;
+        ctx.moveTo(midX, a.y); ctx.lineTo(a.x, b.y); ctx.lineTo(b.x, b.y); ctx.closePath(); ctx.stroke();
       } else if (type === "arrow") {
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        const angle = Math.atan2(b.y - a.y, b.x - a.x);
-        const head = 14 + size * 1.5;
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const h = 14 + size * 1.4;
         ctx.beginPath();
         ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - head * Math.cos(angle - Math.PI / 6), b.y - head * Math.sin(angle - Math.PI / 6));
-        ctx.lineTo(b.x - head * Math.cos(angle + Math.PI / 6), b.y - head * Math.sin(angle + Math.PI / 6));
-        ctx.closePath();
-        ctx.fill();
+        ctx.lineTo(b.x - h * Math.cos(ang - Math.PI / 6), b.y - h * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(b.x - h * Math.cos(ang + Math.PI / 6), b.y - h * Math.sin(ang + Math.PI / 6));
+        ctx.closePath(); ctx.fill();
       }
       ctx.restore();
     }
 
-    const toolButtons = {
-      pen: toolPen,
-      eraser: toolEraser,
-      circle: toolCircle,
-      rect: toolRect,
-      arrow: toolArrow
-    };
-    Object.entries(toolButtons).forEach(([name, btn]) => {
-      btn.onclick = () => {
-        tool = name;
-        Object.values(toolButtons).forEach((b) => b.classList.add("off"));
-        btn.classList.remove("off");
+    const toolMap = { pen: toolPen, hi: toolHi, eraser: toolEraser, line: toolLine, arrow: toolArrow, circle: toolCircle, rect: toolRect, tri: toolTri };
+    Object.entries(toolMap).forEach(([k, b]) => {
+      b.onclick = () => {
+        tool = k;
+        Object.values(toolMap).forEach((x) => x.classList.add("off"));
+        b.classList.remove("off");
       };
     });
 
+    bgMode.onchange = () => {
+      canvasWrap.className = "canvas-wrap " + (bgMode.value === "plain" ? "" : bgMode.value);
+    };
+
     canvas.addEventListener("pointerdown", (e) => {
+      if (!canDraw()) return;
       drawing = true;
       startPt = lastPt = getPos(e);
-      if (tool === "pen" || tool === "eraser") playPenSound();
-      if (tool === "circle" || tool === "rect" || tool === "arrow") {
-        snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      }
+      if (tool === "pen" || tool === "hi" || tool === "eraser") playPenSound();
+      else snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
     });
-
     canvas.addEventListener("pointermove", (e) => {
-      if (!drawing) return;
+      if (!drawing || !canDraw()) return;
       const pt = getPos(e);
-      const color = colorPicker.value;
-      const size = Number(sizePicker.value);
-      if (tool === "pen" || tool === "eraser") {
-        drawLine(lastPt, pt, color, size, tool === "eraser");
+      if (tool === "pen" || tool === "hi" || tool === "eraser") {
+        drawLine(lastPt, pt, colorPicker.value, Number(sizePicker.value), tool);
         playPenSound();
-        sendPacket({ type: "line", a: lastPt, b: pt, color, size, eraser: tool === "eraser" });
+        sendPacket({ type: "line", a: lastPt, b: pt, color: colorPicker.value, size: Number(sizePicker.value), mode: tool });
         lastPt = pt;
       } else if (snapshot) {
         ctx.putImageData(snapshot, 0, 0);
-        drawShape(tool, startPt, pt, color, size);
+        drawShape(tool, startPt, pt, colorPicker.value, Number(sizePicker.value));
       }
     });
-
     window.addEventListener("pointerup", (e) => {
       if (!drawing) return;
       drawing = false;
-      if (tool === "circle" || tool === "rect" || tool === "arrow") {
+      if (snapshot) {
         const pt = getPos(e);
         sendPacket({ type: "shape", shape: tool, a: startPt, b: pt, color: colorPicker.value, size: Number(sizePicker.value) });
         snapshot = null;
       }
-      startPt = lastPt = null;
     });
-
     clearBoard.onclick = () => {
+      if (!amAdmin) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       sendPacket({ type: "clear" });
     };
+    saveBoard.onclick = () => {
+      const a = document.createElement("a");
+      a.download = "nohom5-board.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
 
-    /* نمایش PDF و عکس پایین تخته */
+    /* نمایش PDF / عکس پایین تخته */
     let pdfDoc = null, pdfPageNum = 1;
-    const viewerBox = document.getElementById("viewerBox");
-    const viewerTitle = document.getElementById("viewerTitle");
-    const pdfNav = document.getElementById("pdfNav");
-    const pageInfo = document.getElementById("pageInfo");
-    const pdfCanvas = document.getElementById("pdfCanvas");
-    const imgPreview = document.getElementById("imgPreview");
-
     async function renderPdfPage(num) {
       if (!pdfDoc) return;
       const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale: 1.4 });
-      pdfCanvas.width = viewport.width;
-      pdfCanvas.height = viewport.height;
-      await page.render({ canvasContext: pdfCanvas.getContext("2d"), viewport }).promise;
+      const vp = page.getViewport({ scale: 1.4 });
+      pdfCanvas.width = vp.width;
+      pdfCanvas.height = vp.height;
+      await page.render({ canvasContext: pdfCanvas.getContext("2d"), viewport: vp }).promise;
       pageInfo.textContent = `${num} / ${pdfDoc.numPages}`;
     }
-
-    prevPage.onclick = () => {
-      if (pdfDoc && pdfPageNum > 1) {
-        pdfPageNum--;
-        renderPdfPage(pdfPageNum);
-      }
-    };
-    nextPage.onclick = () => {
-      if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
-        pdfPageNum++;
-        renderPdfPage(pdfPageNum);
-      }
-    };
+    prevPage.onclick = () => { if (pdfDoc && pdfPageNum > 1) renderPdfPage(--pdfPageNum); };
+    nextPage.onclick = () => { if (pdfDoc && pdfPageNum < pdfDoc.numPages) renderPdfPage(++pdfPageNum); };
     closeViewer.onclick = () => {
-      viewerBox.style.display = "none";
       pdfDoc = null;
+      pdfCanvas.style.display = "none";
+      imgPreview.style.display = "none";
+      pdfNav.style.display = "none";
+      closeViewer.style.display = "none";
+      viewerPlaceholder.style.display = "block";
+      viewerTitle.textContent = "محل نمایش نمونه سوال (PDF) یا تصویر";
     };
-
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files[0];
       if (!file) return;
-      viewerBox.style.display = "flex";
+      viewerPlaceholder.style.display = "none";
+      closeViewer.style.display = "inline-block";
       viewerTitle.textContent = file.name;
-
       if (file.type === "application/pdf") {
         imgPreview.style.display = "none";
         pdfCanvas.style.display = "inline-block";
         pdfNav.style.display = "flex";
-        const arr = await file.arrayBuffer();
-        pdfDoc = await pdfjsLib.getDocument({ data: arr }).promise;
+        pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
         pdfPageNum = 1;
-        renderPdfPage(pdfPageNum);
+        renderPdfPage(1);
       } else if (file.type.startsWith("image/")) {
         pdfDoc = null;
         pdfNav.style.display = "none";
         pdfCanvas.style.display = "none";
-        const reader = new FileReader();
-        reader.onload = () => {
-          imgPreview.src = reader.result;
-          imgPreview.style.display = "inline-block";
-        };
-        reader.readAsDataURL(file);
+        const r = new FileReader();
+        r.onload = () => { imgPreview.src = r.result; imgPreview.style.display = "inline-block"; };
+        r.readAsDataURL(file);
       }
-      addChat("فایل", `«${file.name}» پایین تخته باز شد.`);
+      addChat("فایل", `«${file.name}» زیر تخته باز شد.`);
     });
 
     /* ماشین حساب */
-    const calcModal = document.getElementById("calcModal");
-    const calcDisplay = document.getElementById("calcDisplay");
-    calcToggle.onclick = () => {
-      calcModal.style.display = calcModal.style.display === "block" ? "none" : "block";
-    };
+    calcToggle.onclick = () => { calcModal.style.display = calcModal.style.display === "block" ? "none" : "block"; };
     closeCalc.onclick = () => { calcModal.style.display = "none"; };
     document.querySelectorAll(".calc-grid button").forEach((b) => {
       b.onclick = () => {
         const k = b.dataset.k;
         if (k === "C") calcDisplay.value = "";
         else if (k === "=") {
-          try {
-            calcDisplay.value = String(Function(`"use strict";return (${calcDisplay.value})`)());
-          } catch {
-            calcDisplay.value = "خطا";
-          }
+          try { calcDisplay.value = String(Function(`"use strict";return (${calcDisplay.value})`)()); }
+          catch { calcDisplay.value = "خطا"; }
         } else calcDisplay.value += k;
       };
     });
 
-    /* چت و حاضرین و LiveKit */
-    const videosEl = document.getElementById("videos");
-    const panelChat = document.getElementById("panelChat");
-    const panelUsers = document.getElementById("panelUsers");
+    /* تکالیف */
+    function renderHomeworks() {
+      hwList.innerHTML = homeworks.length
+        ? homeworks.map((h, i) => `<div class="item"><strong>${h.by}</strong><div>${h.text}</div>${amAdmin ? `<button class="danger" style="margin-top:5px;padding:3px 7px;font-size:0.72rem;" onclick="delHw(${i})">حذف</button>` : ""}</div>`).join("")
+        : `<div class="item" style="color:var(--muted);">هنوز تکلیفی ثبت نشده است.</div>`;
+    }
+    window.delHw = (i) => {
+      if (!amAdmin) return;
+      homeworks.splice(i, 1);
+      renderHomeworks();
+      sendPacket({ type: "hwSync", list: homeworks });
+    };
+    hwAddBtn.onclick = () => {
+      const text = hwInput.value.trim();
+      if (!amAdmin || !text) return;
+      homeworks.unshift({ by: currentUser.name, text });
+      hwInput.value = "";
+      renderHomeworks();
+      sendPacket({ type: "hwSync", list: homeworks });
+      addChat("تکلیف", text);
+    };
 
+    /* چت و حاضرین + مدیریت مجوز */
     function addChat(sender, text) {
       const d = document.createElement("div");
-      d.className = "msg";
+      d.className = "item";
       d.innerHTML = `<strong>${sender}</strong><div>${text}</div>`;
       panelChat.appendChild(d);
       panelChat.scrollTop = panelChat.scrollHeight;
     }
+
+    window.setPerm = (identity, key, val) => {
+      if (!amAdmin) return;
+      grantedMap[identity] = grantedMap[identity] || { draw: false, mic: false, cam: false, speaker: false };
+      grantedMap[identity][key] = val;
+      delete pendingRequests[identity];
+      sendPacket({ type: "perm", target: identity, key, val });
+      renderUsers();
+    };
 
     function renderUsers() {
       panelUsers.innerHTML = "";
       if (!room) return;
       [room.localParticipant, ...room.remoteParticipants.values()].forEach((p) => {
         const acc = cfg.USER_ACCOUNTS[p.identity];
+        const adm = isAdminUser(acc);
+        const g = grantedMap[p.identity] || {};
+        const req = pendingRequests[p.identity];
         const row = document.createElement("div");
-        row.className = "user";
-        row.textContent = acc ? `${acc.name} (${acc.role === "admin" ? "مدیر" : "عضو"})` : p.identity;
+        row.className = "item";
+        row.innerHTML = `
+          <div class="user-row">
+            <span>${acc ? acc.name : p.identity} ${adm ? "👑" : ""} ${req ? "✋" : ""}</span>
+            <span style="font-size:0.72rem;color:var(--muted);">${adm ? "مدیر" : "عضو"}</span>
+          </div>
+          ${amAdmin && !adm ? `
+            <div class="perm-btns">
+              <button class="${g.draw ? "ok" : "off"}" onclick="setPerm('${p.identity}','draw',${!g.draw})">تخته</button>
+              <button class="${g.mic ? "ok" : "off"}" onclick="setPerm('${p.identity}','mic',${!g.mic})">میکروفون</button>
+              <button class="${g.cam ? "ok" : "off"}" onclick="setPerm('${p.identity}','cam',${!g.cam})">وب‌کم</button>
+              <button class="${g.speaker ? "ok" : "off"}" onclick="setPerm('${p.identity}','speaker',${!g.speaker})">بلندگو</button>
+            </div>
+          ` : ""}
+        `;
         panelUsers.appendChild(row);
       });
     }
+
+    reqPermBtn.onclick = () => {
+      sendPacket({ type: "reqPerm", from: room.localParticipant.identity, name: currentUser.name });
+      addChat("سیستم", "درخواست اجازه شما برای مدیران ارسال شد ✋");
+    };
 
     function attachMedia(track, identity) {
       const id = `${identity}-${track.sid}`;
@@ -677,17 +837,12 @@
       const el = track.attach();
       if (track.kind === "video") {
         const tile = document.createElement("div");
-        tile.className = "tile";
-        tile.id = id;
+        tile.className = "tile"; tile.id = id;
         const tag = document.createElement("div");
-        tag.className = "tag";
-        tag.textContent = cfg.USER_ACCOUNTS[identity]?.name || identity;
-        tile.append(el, tag);
-        videosEl.appendChild(tile);
+        tag.className = "tag"; tag.textContent = cfg.USER_ACCOUNTS[identity]?.name || identity;
+        tile.append(el, tag); videosEl.appendChild(tile);
       } else {
-        el.id = id;
-        el.muted = !speakerOn;
-        document.body.appendChild(el);
+        el.id = id; el.muted = !speakerOn || !canSpeaker(); document.body.appendChild(el);
       }
     }
 
@@ -695,20 +850,17 @@
       const u = username.value.trim().toLowerCase();
       const p = password.value.trim();
       const acc = cfg.USER_ACCOUNTS[u];
-      if (!acc || acc.pass !== p) {
-        loginStatus.textContent = "نام کاربری یا رمز اشتباه است";
-        return;
-      }
+      if (!acc || acc.pass !== p) { loginStatus.textContent = "نام کاربری یا رمز اشتباه است"; return; }
       try {
         loginStatus.textContent = "در حال اتصال...";
         const res = await fetch(cfg.LIVEKIT_TOKEN_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username: u, password: p, roomId: cfg.DEFAULT_ROOM })
         });
         const auth = await res.json();
         if (!res.ok || !auth.token) throw new Error(auth.error || "خطای توکن");
         currentUser = { username: u, ...auth };
+        amAdmin = isAdminUser(acc);
 
         const LK = window.LivekitClient;
         room = new LK.Room({ adaptiveStream: true, dynacast: true });
@@ -718,17 +870,32 @@
         room.on(LK.RoomEvent.ParticipantDisconnected, renderUsers);
         room.on(LK.RoomEvent.DataReceived, (raw) => {
           const msg = JSON.parse(new TextDecoder().decode(raw));
-          if (msg.type === "line") drawLine(msg.a, msg.b, msg.color, msg.size, msg.eraser);
+          if (msg.type === "line") drawLine(msg.a, msg.b, msg.color, msg.size, msg.mode);
           if (msg.type === "shape") drawShape(msg.shape, msg.a, msg.b, msg.color, msg.size);
           if (msg.type === "clear") ctx.clearRect(0, 0, canvas.width, canvas.height);
           if (msg.type === "chat") addChat(msg.sender, msg.text);
+          if (msg.type === "hwSync") { homeworks.length = 0; homeworks.push(...msg.list); renderHomeworks(); }
+          if (msg.type === "reqPerm" && amAdmin) {
+            pendingRequests[msg.from] = true;
+            addChat("درخواست اجازه", `${msg.name} دستش را بالا برد ✋`);
+            renderUsers();
+          }
+          if (msg.type === "perm" && msg.target === room.localParticipant.identity) {
+            myPerms[msg.key] = msg.val;
+            syncControlLocks();
+            addChat("مدیر", `دسترسی «${msg.key}» برای شما ${msg.val ? "فعال شد" : "بسته شد"}.`);
+          }
         });
 
         await room.connect(cfg.LIVEKIT_URL, auth.token);
         loginScreen.style.display = "none";
         roomView.style.display = "grid";
-        meInfo.textContent = `${auth.name} (${auth.role === "admin" ? "مدیر" : "عضو"})`;
+        meInfo.textContent = auth.name;
+        roleBadge.textContent = amAdmin ? "مدیر" : "عضو";
+        roleBadge.className = "badge " + (amAdmin ? "admin" : "");
+        syncControlLocks();
         renderUsers();
+        renderHomeworks();
       } catch (e) {
         loginStatus.textContent = "خطا: " + e.message;
       }
@@ -736,14 +903,14 @@
 
     loginBtn.onclick = login;
     micBtn.onclick = async () => {
-      if (!room) return;
+      if (!room || !canMic()) return;
       micOn = !micOn;
       await room.localParticipant.setMicrophoneEnabled(micOn);
       micBtn.classList.toggle("off", !micOn);
       micBtn.textContent = micOn ? "میکروفون روشن" : "میکروفون";
     };
     camBtn.onclick = async () => {
-      if (!room) return;
+      if (!room || !canCam()) return;
       camOn = !camOn;
       await room.localParticipant.setCameraEnabled(camOn);
       camBtn.classList.toggle("off", !camOn);
@@ -754,21 +921,19 @@
       });
     };
     speakerBtn.onclick = () => {
+      if (!canSpeaker()) return;
       speakerOn = !speakerOn;
       speakerBtn.classList.toggle("off", !speakerOn);
       speakerBtn.textContent = speakerOn ? "بلندگو: روشن" : "بلندگو: قطع";
       document.querySelectorAll("audio").forEach((a) => { a.muted = !speakerOn; });
     };
     shareBtn.onclick = async () => {
-      if (!room) return;
+      if (!room || !amAdmin) return;
       try {
         shareOn = !shareOn;
         await room.localParticipant.setScreenShareEnabled(shareOn);
         shareBtn.classList.toggle("off", !shareOn);
-      } catch {
-        shareOn = false;
-        shareBtn.classList.add("off");
-      }
+      } catch { shareOn = false; shareBtn.classList.add("off"); }
     };
     leaveBtn.onclick = async () => {
       if (room) await room.disconnect();
@@ -783,18 +948,14 @@
       sendPacket({ type: "chat", sender: currentUser.name, text: t });
       chatInput.value = "";
     };
-    tabChat.onclick = () => {
-      tabChat.classList.add("active");
-      tabUsers.classList.remove("active");
-      panelChat.classList.add("active");
-      panelUsers.classList.remove("active");
-    };
-    tabUsers.onclick = () => {
-      tabUsers.classList.add("active");
-      tabChat.classList.remove("active");
-      panelUsers.classList.add("active");
-      panelChat.classList.remove("active");
-    };
+
+    const tabs = [[tabChat, panelChat], [tabUsers, panelUsers], [tabHw, panelHw]];
+    tabs.forEach(([b, p]) => {
+      b.onclick = () => {
+        tabs.forEach(([tb, tp]) => { tb.classList.remove("active"); tp.classList.remove("active"); });
+        b.classList.add("active"); p.classList.add("active");
+      };
+    });
   </script>
 </body>
 </html>
