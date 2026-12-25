@@ -9,7 +9,7 @@
       --bg: #0b1020;
       --panel: #121a30;
       --panel-2: #18223d;
-      --border: rgba(148, 163, 184, 0.18);
+      --border: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #2563eb;
@@ -24,6 +24,7 @@
       background: var(--bg);
       color: var(--text);
     }
+
     .login-screen {
       min-height: 100vh;
       display: grid;
@@ -32,7 +33,7 @@
     }
     .login-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -40,7 +41,7 @@
     }
     .field { margin-bottom: 12px; }
     label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #cbd5e1; }
-    input, select {
+    input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
@@ -51,9 +52,10 @@
     }
     button {
       border: 0;
-      border-radius: 11px;
-      padding: 9px 12px;
+      border-radius: 10px;
+      padding: 8px 11px;
       font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 600;
       color: #fff;
       background: var(--primary);
@@ -63,57 +65,156 @@
     button.danger { background: var(--danger); }
     button.full { width: 100%; padding: 12px; }
 
-    .room { display: none; min-height: 100vh; grid-template-rows: 56px 1fr 70px; }
+    .room {
+      display: none;
+      min-height: 100vh;
+      grid-template-rows: 54px 1fr 68px;
+    }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
     }
     .workspace {
-      display: grid; grid-template-columns: 1fr 310px; gap: 12px; padding: 12px; min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
     }
-    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
 
     .board-box {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      padding: 10px; display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 360px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .board-tools {
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
-    .board-tools input[type="color"] { width: 38px; height: 34px; padding: 2px; }
-    .board-tools input[type="range"] { width: 85px; }
+    .board-tools input[type="color"] { width: 34px; height: 32px; padding: 2px; border-radius: 8px; }
+    .board-tools input[type="range"] { width: 78px; }
+    .file-btn {
+      background: #334155;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+      margin: 0;
+    }
+
     .canvas-wrap {
-      position: relative; background: #ffffff; border-radius: 12px; overflow: hidden; min-height: 290px;
+      position: relative;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 360px;
     }
-    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-    .file-preview {
-      position: absolute; top: 10px; left: 10px; max-width: 240px; max-height: 160px;
-      background: rgba(15, 23, 42, 0.9); color: #fff; padding: 8px; border-radius: 10px;
-      font-size: 0.78rem; display: none; z-index: 2;
+    #boardCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
     }
-    .file-preview img { max-width: 100%; max-height: 110px; border-radius: 6px; display: block; margin-top: 6px; }
+
+    /* بخش نمایش فایل / PDF / عکس پایین تخته */
+    .viewer-box {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .viewer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .pdf-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .pdf-nav button {
+      padding: 4px 10px;
+      font-size: 0.9rem;
+      background: #334155;
+    }
+    .viewer-body {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      max-height: 520px;
+      overflow: auto;
+    }
+    #pdfCanvas, #imgPreview {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #fff;
+    }
 
     .videos {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
     }
     .tile {
-      position: relative; background: #050811; border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10;
+      position: relative;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
     }
     .tile video { width: 100%; height: 100%; object-fit: cover; }
-    .meter {
-      position: absolute; left: 8px; bottom: 8px; width: 70px; height: 6px;
-      background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden;
-    }
-    .meter > i { display: block; height: 100%; width: 0%; background: #22c55e; transition: width 0.08s; }
     .tag {
-      position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.7);
-      padding: 3px 8px; border-radius: 999px; font-size: 0.75rem;
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0,0,0,0.72);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
     }
 
     .side {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; min-height: 320px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      min-height: 320px;
     }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
     .tabs button { border-radius: 0; background: transparent; color: var(--muted); }
@@ -124,9 +225,61 @@
     .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
 
     .dock {
-      display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
-      background: var(--panel); border-top: 1px solid var(--border); padding: 0 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px;
     }
+
+    /* ماشین حساب شناور */
+    .calc-modal {
+      display: none;
+      position: fixed;
+      bottom: 80px;
+      left: 16px;
+      width: 240px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      z-index: 50;
+    }
+    .calc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .calc-display {
+      width: 100%;
+      text-align: left;
+      direction: ltr;
+      margin-bottom: 8px;
+      font-size: 1rem;
+      padding: 8px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .calc-grid button {
+      padding: 9px 0;
+      background: #334155;
+      font-size: 0.9rem;
+    }
+    .calc-grid button.op { background: var(--primary); }
+    .calc-grid button.eq { background: var(--ok); grid-column: span 2; }
   </style>
 </head>
 <body>
@@ -148,24 +301,45 @@
     </header>
 
     <main class="workspace">
-      <div>
+      <div class="main-col">
         <div class="board-box">
           <div class="board-tools">
             <button id="toolPen" type="button">قلم</button>
             <button id="toolEraser" class="off" type="button">پاک‌کن</button>
-            <input id="colorPicker" type="color" value="#0f172a" />
-            <input id="sizePicker" type="range" min="1" max="16" value="3" />
-            <label class="off" style="padding:8px 11px;border-radius:11px;margin:0;cursor:pointer;">
-              جایگذاری فایل
-              <input id="fileInput" type="file" hidden />
+            <button id="toolCircle" class="off" type="button">دایره</button>
+            <button id="toolRect" class="off" type="button">مستطیل</button>
+            <button id="toolArrow" class="off" type="button">فلش</button>
+            <input id="colorPicker" type="color" value="#0f172a" title="رنگ" />
+            <input id="sizePicker" type="range" min="1" max="14" value="3" title="ضخامت" />
+            <button id="calcToggle" class="off" type="button">ماشین حساب</button>
+            <label class="file-btn">
+              بارگذاری فایل / عکس
+              <input id="fileInput" type="file" accept="application/pdf,image/*" hidden />
             </label>
             <button id="clearBoard" class="danger" type="button">پاک کردن تخته</button>
           </div>
           <div class="canvas-wrap">
-            <div id="filePreview" class="file-preview"></div>
-            <canvas id="boardCanvas" width="1200" height="700"></canvas>
+            <canvas id="boardCanvas" width="1200" height="650"></canvas>
           </div>
         </div>
+
+        <!-- نمایش نمونه سوال PDF یا عکس پایین تخته -->
+        <div id="viewerBox" class="viewer-box">
+          <div class="viewer-head">
+            <span id="viewerTitle">فایل بارگذاری‌شده</span>
+            <div id="pdfNav" class="pdf-nav">
+              <button id="prevPage" type="button">◀</button>
+              <span id="pageInfo">۱ / ۱</span>
+              <button id="nextPage" type="button">▶</button>
+            </div>
+            <button id="closeViewer" class="danger" type="button" style="padding:4px 9px;font-size:0.78rem;">بستن</button>
+          </div>
+          <div class="viewer-body">
+            <canvas id="pdfCanvas" style="display:none;"></canvas>
+            <img id="imgPreview" style="display:none;" alt="پیش‌نمایش" />
+          </div>
+        </div>
+
         <div id="videos" class="videos"></div>
       </div>
 
@@ -192,25 +366,93 @@
     </footer>
   </section>
 
+  <!-- ماشین حساب شناور -->
+  <div id="calcModal" class="calc-modal">
+    <div class="calc-head">
+      <strong>ماشین حساب</strong>
+      <button id="closeCalc" class="danger" style="padding:2px 7px;font-size:0.75rem;">✕</button>
+    </div>
+    <input id="calcDisplay" class="calc-display" readonly value="" />
+    <div class="calc-grid">
+      <button data-k="C" class="danger">C</button>
+      <button data-k="(" class="op">(</button>
+      <button data-k=")" class="op">)</button>
+      <button data-k="/" class="op">÷</button>
+      <button data-k="7">7</button>
+      <button data-k="8">8</button>
+      <button data-k="9">9</button>
+      <button data-k="*" class="op">×</button>
+      <button data-k="4">4</button>
+      <button data-k="5">5</button>
+      <button data-k="6">6</button>
+      <button data-k="-" class="op">−</button>
+      <button data-k="1">1</button>
+      <button data-k="2">2</button>
+      <button data-k="3">3</button>
+      <button data-k="+" class="op">+</button>
+      <button data-k="0">0</button>
+      <button data-k=".">.</button>
+      <button data-k="=" class="eq">=</button>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.7.2/dist/livekit-client.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="./config.js"></script>
   <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
     const cfg = window.NOHOM5_CONFIG;
     let room = null, currentUser = null;
     let micOn = false, camOn = false, shareOn = false, speakerOn = true;
-    let mode = "pen", drawing = false, lastPt = null;
-    let audioCtx = null, meterTimer = null;
 
+    /* ابزارهای تخته */
     const canvas = document.getElementById("boardCanvas");
     const ctx = canvas.getContext("2d");
-    const filePreview = document.getElementById("filePreview");
-    const videosEl = document.getElementById("videos");
-    const panelChat = document.getElementById("panelChat");
-    const panelUsers = document.getElementById("panelUsers");
+    let tool = "pen", drawing = false, startPt = null, lastPt = null, snapshot = null;
+
+    /* صدای دائمی قلم (بدون دکمه قطع و وصل) */
+    let audioCtx = null, lastSoundTime = 0;
+    function playPenSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (now - lastSoundTime < 0.045) return;
+        lastSoundTime = now;
+
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.035);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1750;
+        filter.Q.value = 1.4;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + 0.035);
+      } catch {}
+    }
 
     function sendPacket(obj) {
       if (!room) return;
-      room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true });
+      room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify(obj)),
+        { reliable: true }
+      );
     }
 
     function getPos(e) {
@@ -221,7 +463,7 @@
       };
     }
 
-    function drawSegment(a, b, color, size, eraser, emit) {
+    function drawLine(a, b, color, size, eraser) {
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -232,48 +474,182 @@
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
       ctx.restore();
-      if (emit) sendPacket({ type: "draw", a, b, color, size, eraser });
     }
+
+    function drawShape(type, a, b, color, size) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = size;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      if (type === "circle") {
+        const r = Math.hypot(b.x - a.x, b.y - a.y);
+        ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (type === "rect") {
+        ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      } else if (type === "arrow") {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        const head = 14 + size * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - head * Math.cos(angle - Math.PI / 6), b.y - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(b.x - head * Math.cos(angle + Math.PI / 6), b.y - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const toolButtons = {
+      pen: toolPen,
+      eraser: toolEraser,
+      circle: toolCircle,
+      rect: toolRect,
+      arrow: toolArrow
+    };
+    Object.entries(toolButtons).forEach(([name, btn]) => {
+      btn.onclick = () => {
+        tool = name;
+        Object.values(toolButtons).forEach((b) => b.classList.add("off"));
+        btn.classList.remove("off");
+      };
+    });
 
     canvas.addEventListener("pointerdown", (e) => {
       drawing = true;
-      lastPt = getPos(e);
+      startPt = lastPt = getPos(e);
+      if (tool === "pen" || tool === "eraser") playPenSound();
+      if (tool === "circle" || tool === "rect" || tool === "arrow") {
+        snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      }
     });
+
     canvas.addEventListener("pointermove", (e) => {
       if (!drawing) return;
       const pt = getPos(e);
-      drawSegment(lastPt, pt, colorPicker.value, Number(sizePicker.value), mode === "eraser", true);
-      lastPt = pt;
+      const color = colorPicker.value;
+      const size = Number(sizePicker.value);
+      if (tool === "pen" || tool === "eraser") {
+        drawLine(lastPt, pt, color, size, tool === "eraser");
+        playPenSound();
+        sendPacket({ type: "line", a: lastPt, b: pt, color, size, eraser: tool === "eraser" });
+        lastPt = pt;
+      } else if (snapshot) {
+        ctx.putImageData(snapshot, 0, 0);
+        drawShape(tool, startPt, pt, color, size);
+      }
     });
-    window.addEventListener("pointerup", () => { drawing = false; lastPt = null; });
 
-    toolPen.onclick = () => { mode = "pen"; toolPen.classList.remove("off"); toolEraser.classList.add("off"); };
-    toolEraser.onclick = () => { mode = "eraser"; toolEraser.classList.remove("off"); toolPen.classList.add("off"); };
+    window.addEventListener("pointerup", (e) => {
+      if (!drawing) return;
+      drawing = false;
+      if (tool === "circle" || tool === "rect" || tool === "arrow") {
+        const pt = getPos(e);
+        sendPacket({ type: "shape", shape: tool, a: startPt, b: pt, color: colorPicker.value, size: Number(sizePicker.value) });
+        snapshot = null;
+      }
+      startPt = lastPt = null;
+    });
+
     clearBoard.onclick = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      filePreview.style.display = "none";
       sendPacket({ type: "clear" });
     };
 
-    fileInput.addEventListener("change", () => {
+    /* نمایش PDF و عکس پایین تخته */
+    let pdfDoc = null, pdfPageNum = 1;
+    const viewerBox = document.getElementById("viewerBox");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const pdfNav = document.getElementById("pdfNav");
+    const pageInfo = document.getElementById("pageInfo");
+    const pdfCanvas = document.getElementById("pdfCanvas");
+    const imgPreview = document.getElementById("imgPreview");
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(num);
+      const viewport = page.getViewport({ scale: 1.4 });
+      pdfCanvas.width = viewport.width;
+      pdfCanvas.height = viewport.height;
+      await page.render({ canvasContext: pdfCanvas.getContext("2d"), viewport }).promise;
+      pageInfo.textContent = `${num} / ${pdfDoc.numPages}`;
+    }
+
+    prevPage.onclick = () => {
+      if (pdfDoc && pdfPageNum > 1) {
+        pdfPageNum--;
+        renderPdfPage(pdfPageNum);
+      }
+    };
+    nextPage.onclick = () => {
+      if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
+        pdfPageNum++;
+        renderPdfPage(pdfPageNum);
+      }
+    };
+    closeViewer.onclick = () => {
+      viewerBox.style.display = "none";
+      pdfDoc = null;
+    };
+
+    fileInput.addEventListener("change", async () => {
       const file = fileInput.files[0];
       if (!file) return;
-      const isImg = file.type.startsWith("image/");
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = isImg ? reader.result : null;
-        showFile(file.name, dataUrl);
-        sendPacket({ type: "file", name: file.name, dataUrl });
-        addChat("فایل", `فایل «${file.name}» در تخته قرار گرفت.`);
-      };
-      if (isImg) reader.readAsDataURL(file);
-      else showFile(file.name, null);
+      viewerBox.style.display = "flex";
+      viewerTitle.textContent = file.name;
+
+      if (file.type === "application/pdf") {
+        imgPreview.style.display = "none";
+        pdfCanvas.style.display = "inline-block";
+        pdfNav.style.display = "flex";
+        const arr = await file.arrayBuffer();
+        pdfDoc = await pdfjsLib.getDocument({ data: arr }).promise;
+        pdfPageNum = 1;
+        renderPdfPage(pdfPageNum);
+      } else if (file.type.startsWith("image/")) {
+        pdfDoc = null;
+        pdfNav.style.display = "none";
+        pdfCanvas.style.display = "none";
+        const reader = new FileReader();
+        reader.onload = () => {
+          imgPreview.src = reader.result;
+          imgPreview.style.display = "inline-block";
+        };
+        reader.readAsDataURL(file);
+      }
+      addChat("فایل", `«${file.name}» پایین تخته باز شد.`);
     });
 
-    function showFile(name, dataUrl) {
-      filePreview.style.display = "block";
-      filePreview.innerHTML = `<div>${name}</div>` + (dataUrl ? `<img src="${dataUrl}" alt="" />` : "");
-    }
+    /* ماشین حساب */
+    const calcModal = document.getElementById("calcModal");
+    const calcDisplay = document.getElementById("calcDisplay");
+    calcToggle.onclick = () => {
+      calcModal.style.display = calcModal.style.display === "block" ? "none" : "block";
+    };
+    closeCalc.onclick = () => { calcModal.style.display = "none"; };
+    document.querySelectorAll(".calc-grid button").forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.k;
+        if (k === "C") calcDisplay.value = "";
+        else if (k === "=") {
+          try {
+            calcDisplay.value = String(Function(`"use strict";return (${calcDisplay.value})`)());
+          } catch {
+            calcDisplay.value = "خطا";
+          }
+        } else calcDisplay.value += k;
+      };
+    });
+
+    /* چت و حاضرین و LiveKit */
+    const videosEl = document.getElementById("videos");
+    const panelChat = document.getElementById("panelChat");
+    const panelUsers = document.getElementById("panelUsers");
 
     function addChat(sender, text) {
       const d = document.createElement("div");
@@ -303,13 +679,10 @@
         const tile = document.createElement("div");
         tile.className = "tile";
         tile.id = id;
-        const meter = document.createElement("div");
-        meter.className = "meter";
-        meter.innerHTML = "<i></i>";
         const tag = document.createElement("div");
         tag.className = "tag";
         tag.textContent = cfg.USER_ACCOUNTS[identity]?.name || identity;
-        tile.append(el, meter, tag);
+        tile.append(el, tag);
         videosEl.appendChild(tile);
       } else {
         el.id = id;
@@ -318,21 +691,14 @@
       }
     }
 
-    function startAudioMeter() {
-      clearInterval(meterTimer);
-      meterTimer = setInterval(() => {
-        if (!room) return;
-        const bars = videosEl.querySelectorAll(".meter > i");
-        const level = micOn ? Math.min(100, Math.round(Math.abs(Math.sin(Date.now() / 160)) * 85)) : 0;
-        bars.forEach((b) => { b.style.width = `${level}%`; });
-      }, 120);
-    }
-
     async function login() {
       const u = username.value.trim().toLowerCase();
       const p = password.value.trim();
       const acc = cfg.USER_ACCOUNTS[u];
-      if (!acc || acc.pass !== p) { loginStatus.textContent = "نام کاربری یا رمز اشتباه است"; return; }
+      if (!acc || acc.pass !== p) {
+        loginStatus.textContent = "نام کاربری یا رمز اشتباه است";
+        return;
+      }
       try {
         loginStatus.textContent = "در حال اتصال...";
         const res = await fetch(cfg.LIVEKIT_TOKEN_ENDPOINT, {
@@ -352,9 +718,9 @@
         room.on(LK.RoomEvent.ParticipantDisconnected, renderUsers);
         room.on(LK.RoomEvent.DataReceived, (raw) => {
           const msg = JSON.parse(new TextDecoder().decode(raw));
-          if (msg.type === "draw") drawSegment(msg.a, msg.b, msg.color, msg.size, msg.eraser, false);
-          if (msg.type === "clear") { ctx.clearRect(0, 0, canvas.width, canvas.height); filePreview.style.display = "none"; }
-          if (msg.type === "file") showFile(msg.name, msg.dataUrl);
+          if (msg.type === "line") drawLine(msg.a, msg.b, msg.color, msg.size, msg.eraser);
+          if (msg.type === "shape") drawShape(msg.shape, msg.a, msg.b, msg.color, msg.size);
+          if (msg.type === "clear") ctx.clearRect(0, 0, canvas.width, canvas.height);
           if (msg.type === "chat") addChat(msg.sender, msg.text);
         });
 
@@ -363,7 +729,6 @@
         roomView.style.display = "grid";
         meInfo.textContent = `${auth.name} (${auth.role === "admin" ? "مدیر" : "عضو"})`;
         renderUsers();
-        startAudioMeter();
       } catch (e) {
         loginStatus.textContent = "خطا: " + e.message;
       }
@@ -400,10 +765,12 @@
         shareOn = !shareOn;
         await room.localParticipant.setScreenShareEnabled(shareOn);
         shareBtn.classList.toggle("off", !shareOn);
-      } catch { shareOn = false; shareBtn.classList.add("off"); }
+      } catch {
+        shareOn = false;
+        shareBtn.classList.add("off");
+      }
     };
     leaveBtn.onclick = async () => {
-      clearInterval(meterTimer);
       if (room) await room.disconnect();
       roomView.style.display = "none";
       loginScreen.style.display = "grid";
@@ -417,12 +784,16 @@
       chatInput.value = "";
     };
     tabChat.onclick = () => {
-      tabChat.classList.add("active"); tabUsers.classList.remove("active");
-      panelChat.classList.add("active"); panelUsers.classList.remove("active");
+      tabChat.classList.add("active");
+      tabUsers.classList.remove("active");
+      panelChat.classList.add("active");
+      panelUsers.classList.remove("active");
     };
     tabUsers.onclick = () => {
-      tabUsers.classList.add("active"); tabChat.classList.remove("active");
-      panelUsers.classList.add("active"); panelChat.classList.remove("active");
+      tabUsers.classList.add("active");
+      tabChat.classList.remove("active");
+      panelUsers.classList.add("active");
+      panelChat.classList.remove("active");
     };
   </script>
 </body>
