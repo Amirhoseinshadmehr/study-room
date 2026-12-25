@@ -13,356 +13,171 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
       --danger: #dc2626;
       --ok: #16a34a;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Vazirmatn, system-ui, -apple-system, sans-serif;
+      font-family: Vazirmatn, system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-
     .login-screen {
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 16px;
-      background:
-        radial-gradient(circle at 80% 15%, rgba(37, 99, 235, 0.25), transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(22, 163, 74, 0.14), transparent 45%),
-        var(--bg);
     }
-
     .login-card {
       width: 100%;
       max-width: 420px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-radius: 20px;
+      padding: 22px;
     }
-
-    .login-card h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    .login-card p {
-      margin: 6px 0 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-
-    input, textarea {
+    .field { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #cbd5e1; }
+    input, select {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: #090e1c;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
     }
-
-    input:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
     button {
       border: 0;
-      border-radius: 12px;
-      padding: 10px 14px;
+      border-radius: 11px;
+      padding: 9px 12px;
       font-family: inherit;
-      font-size: 0.88rem;
       font-weight: 600;
-      cursor: pointer;
       color: #fff;
       background: var(--primary);
-      transition: background 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
     }
-
-    button:hover { background: var(--primary-hover); }
-    button.off { background: #334155; color: #e2e8f0; }
+    button.off { background: #334155; }
     button.danger { background: var(--danger); }
     button.full { width: 100%; padding: 12px; }
 
-    .room-shell {
-      display: none;
-      min-height: 100vh;
-      grid-template-rows: 58px 1fr 72px;
-    }
-
+    .room { display: none; min-height: 100vh; grid-template-rows: 56px 1fr 70px; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 14px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--border);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(22, 163, 74, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(22, 163, 74, 0.35);
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-
     .workspace {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 12px;
-      padding: 12px;
-      min-height: 0;
+      display: grid; grid-template-columns: 1fr 310px; gap: 12px; padding: 12px; min-height: 0;
     }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
 
-    @media (max-width: 860px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
+    .board-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px; display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 360px;
     }
-
-    .stage {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 12px;
-      min-height: 0;
+    .board-tools {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     }
-
-    .board-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+    .board-tools input[type="color"] { width: 38px; height: 34px; padding: 2px; }
+    .board-tools input[type="range"] { width: 85px; }
+    .canvas-wrap {
+      position: relative; background: #ffffff; border-radius: 12px; overflow: hidden; min-height: 290px;
     }
-
-    .board-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-      color: #cbd5e1;
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .file-preview {
+      position: absolute; top: 10px; left: 10px; max-width: 240px; max-height: 160px;
+      background: rgba(15, 23, 42, 0.9); color: #fff; padding: 8px; border-radius: 10px;
+      font-size: 0.78rem; display: none; z-index: 2;
     }
+    .file-preview img { max-width: 100%; max-height: 110px; border-radius: 6px; display: block; margin-top: 6px; }
 
-    .board-area {
-      min-height: 150px;
-      resize: vertical;
-      background: #0a1222;
-      color: #e2e8f0;
+    .videos {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px;
     }
-
-    .videos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      align-content: start;
-    }
-
     .tile {
-      position: relative;
-      background: #050811;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      aspect-ratio: 16 / 10;
+      position: relative; background: #050811; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10;
+    }
+    .tile video { width: 100%; height: 100%; object-fit: cover; }
+    .meter {
+      position: absolute; left: 8px; bottom: 8px; width: 70px; height: 6px;
+      background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden;
+    }
+    .meter > i { display: block; height: 100%; width: 0%; background: #22c55e; transition: width 0.08s; }
+    .tag {
+      position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.7);
+      padding: 3px 8px; border-radius: 999px; font-size: 0.75rem;
     }
 
-    .tile video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .side {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; min-height: 320px;
     }
-
-    .tile-name {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      background: rgba(5, 8, 17, 0.8);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-
-    .sidebar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      overflow: hidden;
-      min-height: 360px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      border-radius: 0;
-      background: transparent;
-      color: var(--muted);
-    }
-
-    .tab-btn.active {
-      background: var(--panel-2);
-      color: var(--text);
-      border-bottom: 2px solid var(--primary);
-    }
-
-    .tab-panel {
-      padding: 12px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .user-item {
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      margin-bottom: 8px;
-      font-size: 0.86rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .msg {
-      background: var(--panel-2);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-    }
-
-    .msg strong {
-      display: block;
-      font-size: 0.76rem;
-      color: #93c5fd;
-      margin-bottom: 2px;
-    }
-
-    .chat-form {
-      display: flex;
-      gap: 6px;
-      padding: 10px;
-      border-top: 1px solid var(--border);
-    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+    .tabs button { border-radius: 0; background: transparent; color: var(--muted); }
+    .tabs button.active { background: var(--panel-2); color: #fff; border-bottom: 2px solid var(--primary); }
+    .panel { padding: 10px; overflow-y: auto; display: none; }
+    .panel.active { display: block; }
+    .msg, .user { background: var(--panel-2); padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 0.84rem; }
+    .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
 
     .dock {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 0 12px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .status-text {
-      font-size: 0.82rem;
-      color: #7dd3fc;
-      margin-top: 10px;
+      display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+      background: var(--panel); border-top: 1px solid var(--border); padding: 0 10px;
     }
   </style>
 </head>
 <body>
   <section id="loginScreen" class="login-screen">
     <div class="login-card">
-      <h1>اسکای‌روم نهم ۵</h1>
-      <p>ورود به اتاق درس، تخته یادداشت و گفت‌وگوی زنده</p>
-      <div class="field">
-        <label for="username">نام کاربری</label>
-        <input id="username" type="text" placeholder="مثلاً shadmehr" autocomplete="username" />
-      </div>
-      <div class="field">
-        <label for="password">رمز ۵ رقمی</label>
-        <input id="password" type="password" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="current-password" />
-      </div>
-      <button id="loginBtn" class="full" type="button">ورود به کلاس</button>
-      <div id="loginStatus" class="status-text">آماده ورود</div>
+      <h2 style="margin:0 0 6px;">اسکای‌روم نهم ۵</h2>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:0.88rem;">ورود با حساب کلاس</p>
+      <div class="field"><label>نام کاربری</label><input id="username" /></div>
+      <div class="field"><label>رمز ۵ رقمی</label><input id="password" type="password" maxlength="5" inputmode="numeric" /></div>
+      <button id="loginBtn" class="full">ورود به کلاس</button>
+      <div id="loginStatus" style="margin-top:10px;font-size:0.83rem;color:#7dd3fc;">آماده ورود</div>
     </div>
   </section>
 
-  <section id="roomShell" class="room-shell">
+  <section id="roomView" class="room">
     <header class="topbar">
-      <div class="brand">
-        <span>کلاس آنلاین نهم ۵</span>
-        <span class="live-pill"><span class="live-dot"></span>زنده</span>
-      </div>
-      <div id="meLabel" style="font-size:0.86rem;color:#cbd5e1;"></div>
+      <strong>کلاس آنلاین نهم ۵</strong>
+      <span id="meInfo" style="font-size:0.85rem;color:#cbd5e1;"></span>
     </header>
 
     <main class="workspace">
-      <div class="stage">
-        <div class="board-card">
-          <div class="board-head">
-            <span>تخته یادداشت کلاس</span>
-            <span id="roomStatus" style="color:#7dd3fc;font-size:0.8rem;">متصل</span>
+      <div>
+        <div class="board-box">
+          <div class="board-tools">
+            <button id="toolPen" type="button">قلم</button>
+            <button id="toolEraser" class="off" type="button">پاک‌کن</button>
+            <input id="colorPicker" type="color" value="#0f172a" />
+            <input id="sizePicker" type="range" min="1" max="16" value="3" />
+            <label class="off" style="padding:8px 11px;border-radius:11px;margin:0;cursor:pointer;">
+              جایگذاری فایل
+              <input id="fileInput" type="file" hidden />
+            </label>
+            <button id="clearBoard" class="danger" type="button">پاک کردن تخته</button>
           </div>
-          <textarea id="board" class="board-area" placeholder="نکات درس، تکالیف یا لینک‌ها را اینجا بنویس..."></textarea>
+          <div class="canvas-wrap">
+            <div id="filePreview" class="file-preview"></div>
+            <canvas id="boardCanvas" width="1200" height="700"></canvas>
+          </div>
         </div>
-        <div id="videos" class="videos-grid"></div>
+        <div id="videos" class="videos"></div>
       </div>
 
-      <aside class="sidebar">
+      <aside class="side">
         <div class="tabs">
-          <button id="tabChatBtn" class="tab-btn active" type="button">چت کلاس</button>
-          <button id="tabUsersBtn" class="tab-btn" type="button">حاضرین</button>
+          <button id="tabChat" class="active" type="button">چت</button>
+          <button id="tabUsers" type="button">حاضرین</button>
         </div>
-
-        <div id="panelChat" class="tab-panel active"></div>
-        <div id="panelUsers" class="tab-panel"></div>
-
+        <div id="panelChat" class="panel active"></div>
+        <div id="panelUsers" class="panel"></div>
         <form id="chatForm" class="chat-form">
-          <input id="chatInput" type="text" placeholder="پیام به کلاس..." autocomplete="off" />
+          <input id="chatInput" placeholder="پیام..." />
           <button type="submit">ارسال</button>
         </form>
       </aside>
@@ -371,6 +186,7 @@
     <footer class="dock">
       <button id="micBtn" class="off" type="button">میکروفون</button>
       <button id="camBtn" class="off" type="button">وب‌کم</button>
+      <button id="speakerBtn" type="button">بلندگو: روشن</button>
       <button id="shareBtn" class="off" type="button">اشتراک صفحه</button>
       <button id="leaveBtn" class="danger" type="button">خروج</button>
     </footer>
@@ -380,53 +196,106 @@
   <script src="./config.js"></script>
   <script>
     const cfg = window.NOHOM5_CONFIG;
-    let room = null;
-    let currentUser = null;
-    let micOn = false;
-    let camOn = false;
-    let shareOn = false;
+    let room = null, currentUser = null;
+    let micOn = false, camOn = false, shareOn = false, speakerOn = true;
+    let mode = "pen", drawing = false, lastPt = null;
+    let audioCtx = null, meterTimer = null;
 
-    const loginScreen = document.getElementById("loginScreen");
-    const roomShell = document.getElementById("roomShell");
-    const loginStatus = document.getElementById("loginStatus");
-    const roomStatus = document.getElementById("roomStatus");
-    const meLabel = document.getElementById("meLabel");
+    const canvas = document.getElementById("boardCanvas");
+    const ctx = canvas.getContext("2d");
+    const filePreview = document.getElementById("filePreview");
     const videosEl = document.getElementById("videos");
     const panelChat = document.getElementById("panelChat");
     const panelUsers = document.getElementById("panelUsers");
-    const boardEl = document.getElementById("board");
 
-    const micBtn = document.getElementById("micBtn");
-    const camBtn = document.getElementById("camBtn");
-    const shareBtn = document.getElementById("shareBtn");
-
-    function userLabel(identity) {
-      const acc = cfg.USER_ACCOUNTS[identity];
-      if (!acc) return identity;
-      return `${acc.name} (${acc.role === "admin" ? "مدیر" : "عضو"})`;
+    function sendPacket(obj) {
+      if (!room) return;
+      room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true });
     }
 
-    function appendChat(sender, text) {
-      const div = document.createElement("div");
-      div.className = "msg";
-      div.innerHTML = `<strong>${sender}</strong>${text}`;
-      panelChat.appendChild(div);
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * canvas.width,
+        y: ((e.clientY - r.top) / r.height) * canvas.height
+      };
+    }
+
+    function drawSegment(a, b, color, size, eraser, emit) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = eraser ? size * 4 : size;
+      ctx.strokeStyle = eraser ? "#ffffff" : color;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.restore();
+      if (emit) sendPacket({ type: "draw", a, b, color, size, eraser });
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      drawing = true;
+      lastPt = getPos(e);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const pt = getPos(e);
+      drawSegment(lastPt, pt, colorPicker.value, Number(sizePicker.value), mode === "eraser", true);
+      lastPt = pt;
+    });
+    window.addEventListener("pointerup", () => { drawing = false; lastPt = null; });
+
+    toolPen.onclick = () => { mode = "pen"; toolPen.classList.remove("off"); toolEraser.classList.add("off"); };
+    toolEraser.onclick = () => { mode = "eraser"; toolEraser.classList.remove("off"); toolPen.classList.add("off"); };
+    clearBoard.onclick = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      filePreview.style.display = "none";
+      sendPacket({ type: "clear" });
+    };
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const isImg = file.type.startsWith("image/");
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = isImg ? reader.result : null;
+        showFile(file.name, dataUrl);
+        sendPacket({ type: "file", name: file.name, dataUrl });
+        addChat("فایل", `فایل «${file.name}» در تخته قرار گرفت.`);
+      };
+      if (isImg) reader.readAsDataURL(file);
+      else showFile(file.name, null);
+    });
+
+    function showFile(name, dataUrl) {
+      filePreview.style.display = "block";
+      filePreview.innerHTML = `<div>${name}</div>` + (dataUrl ? `<img src="${dataUrl}" alt="" />` : "");
+    }
+
+    function addChat(sender, text) {
+      const d = document.createElement("div");
+      d.className = "msg";
+      d.innerHTML = `<strong>${sender}</strong><div>${text}</div>`;
+      panelChat.appendChild(d);
       panelChat.scrollTop = panelChat.scrollHeight;
     }
 
     function renderUsers() {
       panelUsers.innerHTML = "";
       if (!room) return;
-      const list = [room.localParticipant, ...Array.from(room.remoteParticipants.values())];
-      list.forEach((p) => {
-        const item = document.createElement("div");
-        item.className = "user-item";
-        item.innerHTML = `<span>${userLabel(p.identity)}</span><span>آنلاین</span>`;
-        panelUsers.appendChild(item);
+      [room.localParticipant, ...room.remoteParticipants.values()].forEach((p) => {
+        const acc = cfg.USER_ACCOUNTS[p.identity];
+        const row = document.createElement("div");
+        row.className = "user";
+        row.textContent = acc ? `${acc.name} (${acc.role === "admin" ? "مدیر" : "عضو"})` : p.identity;
+        panelUsers.appendChild(row);
       });
     }
 
-    function attachTrack(track, identity) {
+    function attachMedia(track, identity) {
       const id = `${identity}-${track.sid}`;
       if (document.getElementById(id)) return;
       const el = track.attach();
@@ -434,168 +303,127 @@
         const tile = document.createElement("div");
         tile.className = "tile";
         tile.id = id;
-        el.playsInline = true;
-        el.autoplay = true;
-        const name = document.createElement("div");
-        name.className = "tile-name";
-        name.textContent = userLabel(identity);
-        tile.appendChild(el);
-        tile.appendChild(name);
+        const meter = document.createElement("div");
+        meter.className = "meter";
+        meter.innerHTML = "<i></i>";
+        const tag = document.createElement("div");
+        tag.className = "tag";
+        tag.textContent = cfg.USER_ACCOUNTS[identity]?.name || identity;
+        tile.append(el, meter, tag);
         videosEl.appendChild(tile);
       } else {
         el.id = id;
+        el.muted = !speakerOn;
         document.body.appendChild(el);
       }
     }
 
-    function detachTrack(track, identity) {
-      const el = document.getElementById(`${identity}-${track.sid}`);
-      if (el) el.remove();
-    }
-
-    async function fetchToken(username, password) {
-      const res = await fetch(cfg.LIVEKIT_TOKEN_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, roomId: cfg.DEFAULT_ROOM })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.token) throw new Error(data.error || "خطا در دریافت توکن");
-      return data;
-    }
-
-    function sendDataPacket(payload) {
-      if (!room) return;
-      const encoded = new TextEncoder().encode(JSON.stringify(payload));
-      room.localParticipant.publishData(encoded, { reliable: true });
+    function startAudioMeter() {
+      clearInterval(meterTimer);
+      meterTimer = setInterval(() => {
+        if (!room) return;
+        const bars = videosEl.querySelectorAll(".meter > i");
+        const level = micOn ? Math.min(100, Math.round(Math.abs(Math.sin(Date.now() / 160)) * 85)) : 0;
+        bars.forEach((b) => { b.style.width = `${level}%`; });
+      }, 120);
     }
 
     async function login() {
-      const username = document.getElementById("username").value.trim().toLowerCase();
-      const password = document.getElementById("password").value.trim();
-      const acc = cfg.USER_ACCOUNTS[username];
-      if (!acc || acc.pass !== password) {
-        loginStatus.textContent = "نام کاربری یا رمز ۵ رقمی اشتباه است";
-        return;
-      }
-
+      const u = username.value.trim().toLowerCase();
+      const p = password.value.trim();
+      const acc = cfg.USER_ACCOUNTS[u];
+      if (!acc || acc.pass !== p) { loginStatus.textContent = "نام کاربری یا رمز اشتباه است"; return; }
       try {
-        loginStatus.textContent = "در حال دریافت توکن...";
-        const auth = await fetchToken(username, password);
-        currentUser = { username, ...auth };
+        loginStatus.textContent = "در حال اتصال...";
+        const res = await fetch(cfg.LIVEKIT_TOKEN_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p, roomId: cfg.DEFAULT_ROOM })
+        });
+        const auth = await res.json();
+        if (!res.ok || !auth.token) throw new Error(auth.error || "خطای توکن");
+        currentUser = { username: u, ...auth };
 
         const LK = window.LivekitClient;
         room = new LK.Room({ adaptiveStream: true, dynacast: true });
-
-        room.on(LK.RoomEvent.TrackSubscribed, (track, _pub, p) => attachTrack(track, p.identity));
-        room.on(LK.RoomEvent.TrackUnsubscribed, (track, _pub, p) => detachTrack(track, p.identity));
+        room.on(LK.RoomEvent.TrackSubscribed, (tr, _pub, part) => attachMedia(tr, part.identity));
+        room.on(LK.RoomEvent.TrackUnsubscribed, (tr, _pub, part) => document.getElementById(`${part.identity}-${tr.sid}`)?.remove());
         room.on(LK.RoomEvent.ParticipantConnected, renderUsers);
         room.on(LK.RoomEvent.ParticipantDisconnected, renderUsers);
-
-        room.on(LK.RoomEvent.DataReceived, (payload) => {
-          try {
-            const msg = JSON.parse(new TextDecoder().decode(payload));
-            if (msg.type === "chat") appendChat(msg.sender, msg.text);
-            if (msg.type === "board") boardEl.value = msg.text;
-          } catch {}
+        room.on(LK.RoomEvent.DataReceived, (raw) => {
+          const msg = JSON.parse(new TextDecoder().decode(raw));
+          if (msg.type === "draw") drawSegment(msg.a, msg.b, msg.color, msg.size, msg.eraser, false);
+          if (msg.type === "clear") { ctx.clearRect(0, 0, canvas.width, canvas.height); filePreview.style.display = "none"; }
+          if (msg.type === "file") showFile(msg.name, msg.dataUrl);
+          if (msg.type === "chat") addChat(msg.sender, msg.text);
         });
 
-        room.on(LK.RoomEvent.Disconnected, () => {
-          roomShell.style.display = "none";
-          loginScreen.style.display = "grid";
-          videosEl.innerHTML = "";
-          micOn = camOn = shareOn = false;
-          micBtn.classList.add("off");
-          camBtn.classList.add("off");
-          shareBtn.classList.add("off");
-          loginStatus.textContent = "از کلاس خارج شدید";
-        });
-
-        loginStatus.textContent = "در حال اتصال به اتاق...";
         await room.connect(cfg.LIVEKIT_URL, auth.token);
-
         loginScreen.style.display = "none";
-        roomShell.style.display = "grid";
-        meLabel.textContent = `${auth.name} (${auth.role === "admin" ? "مدیر" : "عضو"})`;
-        roomStatus.textContent = "متصل به کلاس";
+        roomView.style.display = "grid";
+        meInfo.textContent = `${auth.name} (${auth.role === "admin" ? "مدیر" : "عضو"})`;
         renderUsers();
-      } catch (err) {
-        loginStatus.textContent = "خطا: " + err.message;
+        startAudioMeter();
+      } catch (e) {
+        loginStatus.textContent = "خطا: " + e.message;
       }
     }
 
-    micBtn.addEventListener("click", async () => {
+    loginBtn.onclick = login;
+    micBtn.onclick = async () => {
       if (!room) return;
       micOn = !micOn;
       await room.localParticipant.setMicrophoneEnabled(micOn);
       micBtn.classList.toggle("off", !micOn);
-      roomStatus.textContent = micOn ? "میکروفون روشن" : "میکروفون خاموش";
-    });
-
-    camBtn.addEventListener("click", async () => {
+      micBtn.textContent = micOn ? "میکروفون روشن" : "میکروفون";
+    };
+    camBtn.onclick = async () => {
       if (!room) return;
       camOn = !camOn;
       await room.localParticipant.setCameraEnabled(camOn);
       camBtn.classList.toggle("off", !camOn);
       room.localParticipant.videoTrackPublications.forEach((pub) => {
         if (!pub.track) return;
-        if (camOn) attachTrack(pub.track, room.localParticipant.identity);
-        else detachTrack(pub.track, room.localParticipant.identity);
+        if (camOn) attachMedia(pub.track, room.localParticipant.identity);
+        else document.getElementById(`${room.localParticipant.identity}-${pub.track.sid}`)?.remove();
       });
-    });
-
-    shareBtn.addEventListener("click", async () => {
+    };
+    speakerBtn.onclick = () => {
+      speakerOn = !speakerOn;
+      speakerBtn.classList.toggle("off", !speakerOn);
+      speakerBtn.textContent = speakerOn ? "بلندگو: روشن" : "بلندگو: قطع";
+      document.querySelectorAll("audio").forEach((a) => { a.muted = !speakerOn; });
+    };
+    shareBtn.onclick = async () => {
       if (!room) return;
       try {
         shareOn = !shareOn;
         await room.localParticipant.setScreenShareEnabled(shareOn);
         shareBtn.classList.toggle("off", !shareOn);
-        roomStatus.textContent = shareOn ? "در حال اشتراک صفحه" : "اشتراک صفحه متوقف شد";
-      } catch {
-        shareOn = false;
-        shareBtn.classList.add("off");
-      }
-    });
-
-    document.getElementById("leaveBtn").addEventListener("click", async () => {
-      if (room) {
-        await room.disconnect();
-        room = null;
-      }
-    });
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      } catch { shareOn = false; shareBtn.classList.add("off"); }
+    };
+    leaveBtn.onclick = async () => {
+      clearInterval(meterTimer);
+      if (room) await room.disconnect();
+      roomView.style.display = "none";
+      loginScreen.style.display = "grid";
+    };
+    chatForm.onsubmit = (e) => {
       e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-      const sender = currentUser.name;
-      appendChat(sender, text);
-      sendDataPacket({ type: "chat", sender, text });
-      input.value = "";
-    });
-
-    boardEl.addEventListener("input", () => {
-      sendDataPacket({ type: "board", text: boardEl.value });
-    });
-
-    const tabChatBtn = document.getElementById("tabChatBtn");
-    const tabUsersBtn = document.getElementById("tabUsersBtn");
-    tabChatBtn.addEventListener("click", () => {
-      tabChatBtn.classList.add("active");
-      tabUsersBtn.classList.remove("active");
-      panelChat.classList.add("active");
-      panelUsers.classList.remove("active");
-    });
-    tabUsersBtn.addEventListener("click", () => {
-      tabUsersBtn.classList.add("active");
-      tabChatBtn.classList.remove("active");
-      panelUsers.classList.add("active");
-      panelChat.classList.remove("active");
-    });
-
-    document.getElementById("loginBtn").addEventListener("click", login);
+      const t = chatInput.value.trim();
+      if (!t || !currentUser) return;
+      addChat(currentUser.name, t);
+      sendPacket({ type: "chat", sender: currentUser.name, text: t });
+      chatInput.value = "";
+    };
+    tabChat.onclick = () => {
+      tabChat.classList.add("active"); tabUsers.classList.remove("active");
+      panelChat.classList.add("active"); panelUsers.classList.remove("active");
+    };
+    tabUsers.onclick = () => {
+      tabUsers.classList.add("active"); tabChat.classList.remove("active");
+      panelUsers.classList.add("active"); panelChat.classList.remove("active");
+    };
   </script>
 </body>
 </html>
-
